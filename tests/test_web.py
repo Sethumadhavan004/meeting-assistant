@@ -2,7 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from meeting_assistant import config
+from meeting_assistant import config, graph
 from meeting_assistant.web import server
 
 FAKE = {"backend": "bonsai", "seconds": 1.0, "raw": "Akhash | send the budget | Friday",
@@ -47,6 +47,12 @@ def test_too_short_audio_returns_empty_text(client):
 
 def test_save_writes_transcript_and_notes(client, tmp_path):
     folder = client.post("/api/save", json={"transcript": "Akhash: hi", "result": FAKE}).json()["folder"]
-    files = {p.name for p in (tmp_path / "meetings").iterdir() for p in p.iterdir()}
+    files = {p.name for p in (tmp_path / "meetings").iterdir() if p.is_dir() for p in p.iterdir()}
     assert files == {"transcript.txt", "notes.md", "notes.json"}
     assert folder.startswith(str(tmp_path))
+
+
+def test_save_also_puts_the_meeting_on_the_canvas(client):
+    r = client.post("/api/save", json={"transcript": "Akhash: hi", "result": FAKE}).json()
+    with graph.Store() as g:  # config.ROOT is the temp folder here
+        assert [n.task for n in g.notes(r["board"])] == ["send the budget"]

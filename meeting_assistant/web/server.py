@@ -6,7 +6,7 @@ server.py - the local web app's API. Listens on 127.0.0.1 only: audio and notes 
   GET  /api/health       which model servers are up (with fix-it messages)
   POST /api/transcribe   raw 16 kHz mono float32 audio (the browser resamples) -> text
   POST /api/notes        {transcript, backend} -> items, flags, possibly missed
-  POST /api/save         {transcript, result} -> meetings/<date_time>/ (git-ignored)
+  POST /api/save         {transcript, result} -> meetings/<date_time>/ (git-ignored), and a board on the canvas
 """
 import datetime
 import json
@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .. import config, speech
+from .. import config, graph, speech
 from ..core import notes, to_markdown
 
 STATIC = Path(__file__).parent / "static"
@@ -89,4 +89,9 @@ def save(req: SaveRequest):
     (folder / "transcript.txt").write_text(req.transcript.strip() + "\n", encoding="utf-8")
     (folder / "notes.md").write_text(to_markdown(req.result), encoding="utf-8")
     (folder / "notes.json").write_text(json.dumps(req.result, indent=2), encoding="utf-8")
-    return {"folder": str(folder)}
+    try:  # the files above are the record; the canvas is a view of them, so its failure doesn't fail the save
+        with graph.Store() as g:
+            board, _ = g.import_meeting(folder)
+        return {"folder": str(folder), "board": board.id}
+    except Exception as e:
+        return {"folder": str(folder), "board": None, "canvas_error": str(e)}
