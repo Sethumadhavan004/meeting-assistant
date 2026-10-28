@@ -187,6 +187,118 @@
            pointer-events: none; max-width: calc(100vw - 32px); }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ---------- views: the canvas (the app opens on it) and the meeting recorder ---------- */
+  .views { display: flex; border: 1px solid var(--line-2); border-radius: 999px; background: var(--sheet); padding: 3px; }
+  .views button { border: 0; background: none; border-radius: 999px; padding: 5px 16px; font-size: 14px; font-weight: 700;
+                  color: var(--ink-2); cursor: pointer; }
+  .views button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
+  body[data-view="canvas"] main { display: none; }
+  body:not([data-view="canvas"]) .canvas-view { display: none; }
+
+  /* ---------- the canvas: dotted boards of sticky notes, links drawn as arrows ---------- */
+  .canvas-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cv-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 32px 12px; }
+  .cv-legend { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+  .cv-legend svg { overflow: visible; }
+  .cv-zoom { margin-left: auto; display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: 999px;
+             background: var(--sheet); padding: 3px; }
+  .cv-zoom button { border: 0; background: none; border-radius: 999px; min-width: 32px; height: 30px; cursor: pointer;
+                    font-weight: 700; color: var(--ink-2); }
+  .cv-zoom button:hover { color: var(--ink); background: rgba(0,0,0,.06); }
+  .cv-zoom span { font-size: 12.5px; min-width: 46px; text-align: center; color: var(--ink-2); }
+  .cv-port { position: relative; flex: 1; min-height: 0; margin: 0 32px 24px; overflow: hidden; touch-action: none;
+             border: 1px solid var(--line); border-radius: 8px; cursor: grab;
+             background: radial-gradient(circle at 1px 1px, var(--line-2) 1px, transparent 1.6px), var(--desk); }
+  .cv-port.panning { cursor: grabbing; }
+  .cv-port.linking, .cv-port.linking * { cursor: crosshair !important; }
+  .cv-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .cv-edges { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 3; pointer-events: none; }
+  .cv-edge .ln { stroke: var(--ink-2); stroke-width: 2.2; fill: none; }
+  .cv-edge.relates_to .ln { stroke-dasharray: 7 6; }
+  .cv-edge.suggested { opacity: .55; }
+  .cv-edge.suggested .ln { stroke-dasharray: 2 6; stroke-linecap: round; }
+  .cv-edge.hot .ln { stroke: var(--ink); stroke-width: 3; }
+  .cv-edge .hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+  .cv-edge:hover .ln { stroke: var(--ink); }
+  .cv-edge text { font: 700 16px "Kalam", cursive; fill: var(--ink); paint-order: stroke; stroke: var(--desk);
+                  stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+  .cv-head { fill: var(--ink-2); } .cv-head.hot { fill: var(--ink); }
+  .cv-temp { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 5; }
+
+  .bd { position: absolute; z-index: 1; display: flex; flex-direction: column; cursor: default;
+        border: 2px dashed var(--line-2); border-radius: 12px; background: color-mix(in srgb, var(--sheet) 45%, transparent); }
+  .bd-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px 14px; cursor: grab; }
+  .bd-name { font: 700 26px/1.2 "Kalam", cursive; border: 0; background: transparent; padding: 2px 4px; border-radius: 4px;
+             field-sizing: content; min-width: 6ch; max-width: 70%; }
+  .bd-name:focus { outline: none; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--ink); }
+  .bd-id { font-size: 11.5px; color: var(--muted); margin-right: auto; user-select: all; }
+  .bd-del { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; opacity: 0; }
+  .bd:hover .bd-del, .bd-del:focus-visible { opacity: 1; }
+  .bd-del:hover { color: var(--ink); background: rgba(0,0,0,.06); }
+  .bd-notes { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 20px 18px;
+              align-content: start; padding: 10px 18px 6px; }
+  .bd-foot { display: flex; align-items: center; gap: 10px; padding: 4px 10px 8px; }
+  .bd-foot .btn { height: 34px; padding: 0 14px; font-size: 13.5px; }
+  .bd-count { font-size: 12.5px; color: var(--muted); }
+  .bd-resize { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; cursor: nwse-resize;
+               background: linear-gradient(135deg, transparent 55%, var(--line-2) 55% 62%, transparent 62% 72%, var(--line-2) 72% 79%, transparent 79%); }
+  .bd.drop { border-color: var(--ink); background: color-mix(in srgb, var(--sheet) 75%, transparent); }
+  .port { width: 28px; height: 28px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--sheet);
+          color: var(--ink-2); cursor: pointer; font-size: 15px; line-height: 1; padding: 0; opacity: .7; flex: none; }
+  .port:hover, .port:focus-visible { opacity: 1; color: var(--ink); border-color: var(--ink); }
+  .linking .port[data-link].from { opacity: 1; background: var(--btn); color: var(--btn-ink); }
+
+  /* notes on the canvas: the meeting view's sticky notes, a size smaller */
+  .note.cn { min-height: 150px; padding: 14px 14px 10px; gap: 4px; }
+  .cn .owner { font-size: 20px; padding: 0 58px 0 14px; }
+  .cn .task { font-size: 17px; min-height: 42px; }
+  .cn .due input { font-size: 16px; }
+  .cn .check { font-size: 14.5px; }
+  .cn .del { top: 6px; right: 4px; }
+  .cn .port { position: absolute; top: 6px; right: 34px; width: 26px; height: 26px; font-size: 14px;
+              background: rgba(255,255,255,.55); border-color: rgba(42,41,37,.3); color: #2a2925; }
+  .cn .grip { position: absolute; top: 8px; left: 5px; cursor: grab; font-size: 14px; line-height: 1; color: rgba(42,41,37,.45);
+              user-select: none; padding: 2px; }
+  .cn .grip:hover { color: #2a2925; }
+
+  /* selection: the chosen board or note, what it waits for, and what waits for it */
+  .bd.sel::after, .bd.waits::after, .bd.needed::after, .bd.flash::after,
+  .cn.sel::after, .cn.waits::after, .cn.needed::after { content: ""; position: absolute; inset: -7px; border-radius: 14px;
+                                                        border: 3px solid var(--ink); pointer-events: none; }
+  .cn.sel::after, .cn.waits::after, .cn.needed::after { border-radius: 6px; }
+  .bd.waits::after, .cn.waits::after { border-color: var(--red); border-style: dashed; }
+  .bd.needed::after, .cn.needed::after { border-color: #3f8f5a; border-style: dashed; }
+  .bd.flash::after { animation: flash 1.2s ease 2; }
+  @keyframes flash { 50% { opacity: .1; } }
+
+  .cv-info { position: absolute; left: 14px; bottom: 14px; z-index: 5; max-width: min(640px, calc(100% - 28px));
+             background: var(--sheet); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--lift);
+             padding: 10px 14px; font-size: 13.5px; line-height: 1.5; }
+  .cv-info strong { font: 700 18px/1.2 "Kalam", cursive; }
+  .cv-info .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+  .cv-info .lbl { color: var(--ink-2); min-width: 72px; }
+  .chip { border: 1px solid var(--line-2); border-radius: 999px; background: none; padding: 1px 10px; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--ink); }
+  .chip.waits { border-color: var(--red); } .chip.needed { border-color: #3f8f5a; }
+  .cv-pop { position: absolute; z-index: 10; width: 310px; display: flex; flex-direction: column; gap: 8px;
+            background: var(--sheet); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--lift); padding: 14px 16px; }
+  .cv-pop[hidden], .cv-info[hidden] { display: none; }  /* `hidden` loses to the display above without this */
+  .cv-pop h3 { margin: 0; font: 700 22px/1.2 "Kalam", cursive; }
+  .cv-pop .sub { margin: 0 0 4px; font-size: 13.5px; color: var(--ink-2); }
+  .cv-pop .btn { height: auto; min-height: 38px; padding: 7px 14px; text-align: left; line-height: 1.3; font-size: 14px; }
+  .cv-pop label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+  .cv-pop input { height: 34px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--desk); color: var(--ink); }
+  .cv-pop .id { font-size: 11.5px; color: var(--muted); }
+  .cv-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .cv-empty[hidden] { display: none; }
+  .cv-empty div { pointer-events: auto; }
+
+  @media (max-width: 900px) {
+    .cv-tools { padding: 4px 16px 10px; }
+    .cv-legend { display: none; }
+    .cv-port { margin: 0 16px 16px; flex: none; height: 72vh; }
+    .canvas-view { flex: none; }
+  }
   @media (max-width: 900px) {
     header { padding: 12px 16px 8px; }
     main { grid-template-columns: minmax(0, 1fr); padding: 4px 16px 16px; gap: 20px; }
@@ -199,7 +311,7 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
+<body data-view="canvas">
 <header>
   <div class="brand">
     <div class="mark" aria-hidden="true"></div>
@@ -207,6 +319,9 @@
       <h1>Meeting Assistant</h1>
       <p>Your audio and notes stay on this laptop.</p>
     </div>
+  </div>
+  <div class="views" role="group" aria-label="View">
+    <button data-view="canvas" aria-pressed="true">Canvas</button><button data-view="meeting" aria-pressed="false">Meeting</button>
   </div>
   <label class="control" title="Model server">
     <span id="health" class="status" aria-label="checking model server"></span>
@@ -216,6 +331,28 @@
     <button data-theme="light">Light</button><button data-theme="system">Auto</button><button data-theme="dark">Dark</button>
   </div>
 </header>
+
+<section class="canvas-view" aria-label="Canvas">
+  <div class="cv-tools">
+    <button class="btn primary" id="cvAddBoard">+ Board</button>
+    <button class="btn" id="cvMeeting">Record a meeting</button>
+    <span class="cv-legend">
+      <svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="2"/><path d="M26 1 L34 5 L26 9 z" fill="currentColor"/></svg>
+      first, then &nbsp;·&nbsp;
+      <svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/></svg>
+      related &nbsp;·&nbsp; ⇢ link &nbsp;·&nbsp; ⠿ move a note
+    </span>
+    <div class="cv-zoom" role="group" aria-label="Zoom">
+      <button id="cvOut" title="Zoom out" aria-label="Zoom out">−</button><span id="cvPct" class="num">100%</span><button id="cvIn" title="Zoom in" aria-label="Zoom in">+</button><button id="cvFit" title="Show every board">Fit</button>
+    </div>
+  </div>
+  <div class="cv-port" id="cvPort">
+    <div class="cv-world" id="cvWorld"><svg class="cv-edges" id="cvEdges"></svg></div>
+    <div class="cv-empty" id="cvEmpty" hidden><div class="empty"><strong>An empty canvas</strong>Add a board, or record a meeting: every saved meeting becomes a board here.</div></div>
+    <div class="cv-info" id="cvInfo" hidden></div>
+    <div class="cv-pop" id="cvPop" hidden></div>
+  </div>
+</section>
 
 <main>
   <section class="sheet" id="left">
@@ -516,11 +653,14 @@ $("save").onclick = async () => {
   try {
     const r = await api("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ transcript: transcriptText(), result: state.result }) });
-    toast("Saved to " + r.folder, 4000);
+    if (!r.board) return toast(`Saved to ${r.folder}, but not to the canvas: ${r.canvas_error}`, 6000);
+    showView("canvas"); await cvLoad(); cvFocus(r.board);   // the meeting is now a board: show it
+    toast("Saved. The meeting is a new board on the canvas.", 4000);
   } catch (e) { toast("Save failed: " + e.message, 5000); }
 };
 
 init();
 </script>
+<script src="/static/canvas.js"></script>
 </body>
 </html>

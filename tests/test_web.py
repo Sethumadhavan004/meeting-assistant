@@ -56,3 +56,38 @@ def test_save_also_puts_the_meeting_on_the_canvas(client):
     r = client.post("/api/save", json={"transcript": "Akhash: hi", "result": FAKE}).json()
     with graph.Store() as g:  # config.ROOT is the temp folder here
         assert [n.task for n in g.notes(r["board"])] == ["send the budget"]
+
+
+# ---------------- the canvas ----------------
+def test_canvas_boards_notes_and_links(client):
+    staging = client.post("/api/canvas/boards", json={"name": "staging"}).json()
+    deploy = client.post("/api/canvas/boards", json={"name": "deployment"}).json()
+    note = client.post(f"/api/canvas/boards/{staging['id']}/notes", json={"owner": "Ram", "task": "load test"}).json()
+    edge = client.post("/api/canvas/edges", json={"src": deploy["id"], "dst": staging["id"],
+                                                   "label": "staging is production-ready"}).json()
+    s = client.get("/api/canvas").json()
+    assert [b["name"] for b in s["boards"]] == ["staging", "deployment"]
+    assert s["notes"][0]["task"] == "load test" and s["edges"][0]["id"] == edge["id"]
+    assert client.get(f"/api/canvas/{deploy['id']}/chain").json() == {"blockers": [staging["id"]], "dependents": []}
+    assert client.patch(f"/api/canvas/{note['id']}", json={"board": deploy["id"]}).json()["board"] == deploy["id"]
+
+
+def test_canvas_mistakes_are_400s_with_the_reason(client):
+    a = client.post("/api/canvas/boards", json={"name": "a"}).json()["id"]
+    b = client.post("/api/canvas/boards", json={"name": "b"}).json()["id"]
+    client.post("/api/canvas/edges", json={"src": a, "dst": b})
+    r = client.post("/api/canvas/edges", json={"src": b, "dst": a})
+    assert r.status_code == 400 and "loop" in r.json()["detail"]
+    assert client.patch(f"/api/canvas/{a}", json={"colour": "red"}).status_code == 400
+    assert client.get("/api/canvas/bd_nope/chain").status_code == 400
+
+
+def test_canvas_delete_board_takes_its_notes_and_links(client):
+    a = client.post("/api/canvas/boards", json={"name": "a"}).json()["id"]
+    b = client.post("/api/canvas/boards", json={"name": "b"}).json()["id"]
+    client.post(f"/api/canvas/boards/{a}/notes", json={})
+    e = client.post("/api/canvas/edges", json={"src": b, "dst": a, "kind": "relates_to"}).json()["id"]
+    client.delete(f"/api/canvas/{a}")
+    s = client.get("/api/canvas").json()
+    assert [x["name"] for x in s["boards"]] == ["b"] and s["notes"] == [] and s["edges"] == []
+    assert client.post(f"/api/canvas/edges/{e}/confirm").status_code == 400

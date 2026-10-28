@@ -23,6 +23,10 @@ not "how do I build it" but "which model is good enough here, and what does each
   - similar tasks for different people → both flagged, never merged
   - a deadline the model dropped but the sentence said → filled in and flagged
   - a "we need…" no task covers → listed as *Possibly missed*
+- **A canvas of boards.** The app opens on a canvas; every saved meeting becomes a board (a dotted
+  region) of its notes. Add your own boards (say *staging* and *deployment*), drag notes between them,
+  and link boards or notes: *"staging must be done first"*, or just *related*. Select one to see what
+  it waits for and what waits for it. Kept in one local SQLite file, `meetings/canvas.db`.
 
 ## What the eval found
 
@@ -65,10 +69,10 @@ Participants and model servers live in [`meeting-assistant.toml`](meeting-assist
 
 | path | what |
 |---|---|
-| `meeting_assistant/` | the app: pipeline (`core.py`), speech, CLI, local web app |
+| `meeting_assistant/` | the app: pipeline (`core.py`), canvas (`graph.py`), speech, CLI, local web app |
 | `eval/`, `eval_runner.py`, `gold.md`, `prompts/` | the eval: protocol, gold set, harness, scoring, results, limitations |
 | `runs*.csv`, `scores*.csv`, `outputs*/` | every run's timings, scores and full model output |
-| `tests/` | unit tests, regression replay of the 30 round-2 answers, web API, browser mic test |
+| `tests/` | unit tests, regression replay of the 30 round-2 answers, web API, canvas, browser mic and canvas tests |
 | `demo/` | the demo video's scripts and both take logs |
 
 ## About the demo video

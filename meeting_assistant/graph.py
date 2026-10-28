@@ -18,6 +18,7 @@ Design choices:
 """
 import datetime
 import json
+import os
 import sqlite3
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -100,7 +101,9 @@ class GraphError(ValueError):
 
 
 def default_path():
-    return config.ROOT / "meetings" / "canvas.db"  # meetings/ is git-ignored: notes stay private
+    """meetings/canvas.db (meetings/ is git-ignored: notes stay private). MEETING_ASSISTANT_CANVAS points
+    elsewhere, e.g. a throwaway file for the browser test."""
+    return Path(os.environ.get("MEETING_ASSISTANT_CANVAS") or config.ROOT / "meetings" / "canvas.db")
 
 
 def now():
@@ -109,6 +112,15 @@ def now():
 
 def new_id(prefix):
     return f"{prefix}_{uuid.uuid4().hex[:10]}"
+
+
+def meeting_name(folder_name):
+    """'2026-10-26_001705' -> 'Meeting · 26 Oct, 00:17'; any other folder name is kept as it is."""
+    try:
+        t = datetime.datetime.strptime(folder_name, "%Y-%m-%d_%H%M%S")
+    except ValueError:
+        return folder_name
+    return f"Meeting · {t.day} {t:%b, %H:%M}"
 
 
 def to_obj(row):
@@ -319,7 +331,7 @@ class Store:
         if row:
             return to_obj(row), False
         result = json.loads((folder / "notes.json").read_text(encoding="utf-8"))
-        board = self.add_board(canvas, folder.name, source=folder.name)
+        board = self.add_board(canvas, meeting_name(folder.name), source=folder.name)
         for it in result.get("items", []):
             self.add_note(board.id, it["owner"], it["task"], it.get("deadline", "NONE"), it.get("flags", []))
         return board, True

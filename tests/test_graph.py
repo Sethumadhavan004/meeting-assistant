@@ -169,7 +169,7 @@ def saved_meeting(root, name="2026-10-26_001705"):
 def test_import_meeting_makes_one_board_once(g, tmp_path):
     folder = saved_meeting(tmp_path)
     board, added = g.import_meeting(folder)
-    assert added and board.name == "2026-10-26_001705"
+    assert added and board.name == "Meeting · 26 Oct, 00:17" and board.source == "2026-10-26_001705"
     assert [n.owner for n in g.notes(board.id)] == ["Goutham", "UNASSIGNED"]
     assert g.notes(board.id)[1].flags == ["Akhash raised this but nobody took it"]
     again, added = g.import_meeting(folder)
