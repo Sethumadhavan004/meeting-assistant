@@ -1,5 +1,7 @@
 # Meeting Assistant: local, on an 8 GB laptop
 
+Technical report: https://doi.org/10.5281/zenodo.24813446 (v0.1)
+
 A privacy-first meeting note-taker that runs entirely on a CPU-only, 8 GB laptop. Click your name,
 talk; it transcribes with **Moonshine**, turns the meeting into **owner · task · deadline** with a
 small open model (**Ternary Bonsai 4B** by default), and then checks the model's work in plain code.

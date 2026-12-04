@@ -2,16 +2,16 @@
 
 ## Hardware
 
-| item | value | why it matters |
-|---|---|---|
-| machine | HP L14 | |
-| CPU | AMD Ryzen 3 4300U (Zen 2), 4 cores / 4 threads | every runtime uses 4 threads (verified 2026-10-24) |
-| SIMD | AVX2 yes, AVX-512 / VNNI no | decides which optimized kernels llama.cpp can use |
-| RAM | 8 GB DDR4-2667, **single channel** (1 of 2 slots) | caps memory bandwidth |
-| visible RAM | 7.4 GB (650 MB reserved for integrated Radeon graphics) | |
-| available RAM | ~2.7 GB with a browser open, more with it closed | browser closed for all runs |
-| GPU | integrated AMD Radeon, not used | **all runs are CPU-only** |
-| OS / shell | Windows 11, PowerShell | |
+| item          | value                                                   | why it matters                                     |
+| ------------- | ------------------------------------------------------- | -------------------------------------------------- |
+| machine       | HP L14                                                  |                                                    |
+| CPU           | AMD Ryzen 3 4300U (Zen 2), 4 cores / 4 threads          | every runtime uses 4 threads (verified 2026-10-24) |
+| SIMD          | AVX2 yes, AVX-512 / VNNI no                             | decides which optimized kernels llama.cpp can use  |
+| RAM           | 8 GB DDR4-2667, **single channel** (1 of 2 slots)       | caps memory bandwidth                              |
+| visible RAM   | 7.4 GB (650 MB reserved for integrated Radeon graphics) |                                                    |
+| available RAM | ~2.7 GB with a browser open, more with it closed        | browser closed for all runs                        |
+| GPU           | integrated AMD Radeon, not used                         | **all runs are CPU-only**                          |
+| OS / shell    | Windows 11, PowerShell                                  |                                                    |
 
 ### Memory bandwidth ceiling
 
@@ -84,3 +84,17 @@ Read from the demo script and the binary on 2026-10-24. For the 4B model it:
 - Windows GPU counters: llama-server holds ~0.6 MB of GPU memory, so no model buffers on the iGPU
 - Ollama log: `dropping integrated GPU` → `inference compute: cpu`; default threads = 4 physical cores
 - The binary ships `ggml-cpu-haswell.dll` (AVX2), so AVX2 CPU code is available to it
+
+## Model provenance (recorded 2026-11-21, before deleting the local copies)
+
+The models were removed from the laptop after round 2 to free space. To get **exactly** the same
+weights back, check these hashes after re-downloading:
+
+| model | source | identity |
+|---|---|---|
+| granite | `ollama pull granite4.2:3b` | ID `40577dc168a3`, weights blob `sha256-20e436143017578687f7f848225cc6c6038126c84149192229c7dff6e4e0f427` |
+| phi | `ollama pull phi4-mini` | ID `78fad5d182a7`, weights blob `sha256-3c168af1dea0a414299c7d9077e100ac763370e5a98b3c53801a958a47f0a5db` |
+| bonsai | [PrismML-Eng/Bonsai-demo](https://github.com/PrismML-Eng/Bonsai-demo) at commit `294035ef0d42faec196a49b6a32401d5f1129c58`, then its `setup.ps1` | `Ternary-Bonsai-2-4B-PQ2_0.gguf` 1,146,465,120 bytes, sha256 `d406b1e912c0d2a4c124ad10bf38a76ae662fdc4d24b176451403dc7b7f30409`; `Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf` 366,894,624 bytes, sha256 `db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d` |
+
+An Ollama tag can be re-pointed to new weights later; if the re-pulled blob hash differs, the
+weights changed and old and new numbers are not comparable.

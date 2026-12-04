@@ -228,3 +228,13 @@
 [34m258.42.372.007[0m [32mI [0mslot print_timing: id  0 | task 1795 |       total time =   21090.54 ms /   170 tokens
 [34m258.42.372.018[0m [32mI [0mslot print_timing: id  0 | task 1795 |    graphs reused =       1732
 [34m258.42.375.337[0m [32mI [0mslot      release: id  0 | task 1795 | stop processing: n_tokens = 480, truncated = 0
+[34m262.25.480.140[0m [32mI [0mslot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.638 (> 0.100 thold), f_keep = 0.690
+[34m262.25.480.470[0m [32mI [0mslot launch_slot_: id  0 | task 1853 | processing task, is_child = 0
+[34m262.39.694.984[0m [32mI [0mslot print_timing: id  0 | task 1853 | prompt processing, n_tokens =    204, progress = 0.99, t =  14.21 s / 14.35 tokens per second
+[34m262.53.963.958[0m [32mI [0mslot print_timing: id  0 | task 1853 | n_gen =    100, tg =   7.05 t/s, tg_3s =   7.12 t/s
+[34m262.56.249.825[0m [32mI [0mslot print_timing: id  0 | task 1853 | prompt eval time =   14436.91 ms /   208 tokens (   69.41 ms per token,    14.41 tokens per second)
+[34m262.56.249.844[0m [32mI [0mslot print_timing: id  0 | task 1853 |        eval time =   16332.42 ms /   117 tokens (  140.80 ms per token,     7.10 tokens per second)
+[34m262.56.249.848[0m [32mI [0mslot print_timing: id  0 | task 1853 |       total time =   30769.33 ms /   325 tokens
+[34m262.56.249.849[0m [32mI [0mslot print_timing: id  0 | task 1853 |    graphs reused =       1847
+[34m262.56.255.490[0m [32mI [0mslot      release: id  0 | task 1853 | stop processing: n_tokens = 635, truncated = 0
+[34m315.49.793.855[0m [32mI [0msrv   operator (): operator (): cleaning up before exit...
